@@ -1,0 +1,194 @@
+:root {
+    --health-color: #2ecc71;
+    --p1-color: #3498db;
+    --p2-color: #e74c3c;
+}
+
+body {
+    margin: 0;
+    background: #000;
+    font-family: 'Courier New', Courier, monospace;
+    overflow: hidden;
+    user-select: none;
+}
+
+#game-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#ui {
+    height: 15vh;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 50px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+    z-index: 10;
+}
+
+.player-info { width: 35%; }
+
+.player-marker {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+    text-shadow: 2px 2px #000;
+}
+
+.p1-label { color: var(--p1-color); }
+.p2-label { color: var(--p2-color); text-align: right; }
+
+.health-bar {
+    width: 100%;
+    height: 25px;
+    background: #444;
+    border: 2px solid #fff;
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+}
+
+.health-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--health-color);
+    transition: width 0.15s ease-out;
+}
+
+#timer {
+    font-size: 60px;
+    color: #f1c40f;
+    text-shadow: 3px 3px #000;
+}
+
+#arena {
+    flex-grow: 1;
+    position: relative;
+    background: url("assets/backgrounds/stage1.png") center bottom / cover no-repeat;
+    background-color: #222;
+}
+
+#floor {
+    position: absolute;
+    bottom: 10%; /* Adjust this percentage to align with your background floor */
+    width: 100%;
+    height: 0;
+}
+
+.fighter {
+    position: absolute;
+    bottom: 0; /* Feet sit exactly on the floor line */
+    width: 22vw;
+    max-width: 380px;
+    image-rendering: pixelated;
+    transition: filter 0.1s;
+    /* We handle horizontal centering via JS translateX(-50%) */
+}
+
+.hit-shake {
+    animation: shake 0.2s;
+    filter: brightness(3) contrast(1.5);
+}
+
+@keyframes shake {
+    0% { transform: translate(-50%, 0); }
+    25% { transform: translate(-55%, -5px); }
+    50% { transform: translate(-45%, 5px); }
+    100% { transform: translate(-50%, 0); }
+}
+
+#end-screen {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    z-index: 100;
+}
+
+.hidden { display: none !important; }
+
+button {
+    padding: 15px 40px;
+    font-size: 20px;
+    cursor: pointer;
+    background: #f1c40f;
+    border: none;
+    font-weight: bold;
+    transition: transform 0.1s;
+}
+
+button:hover { transform: scale(1.1); }
+
+/* Hit flash for the victim */
+.hit-flash {
+    filter: brightness(5) contrast(2) !important;
+}
+
+/* Screen shake for the entire arena */
+.arena-shake {
+    animation: arena-shake-anim 0.2s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes arena-shake-anim {
+    10%, 90% { transform: translate3d(-2px, -2px, 0); }
+    20%, 80% { transform: translate3d(4px, 4px, 0); }
+    30%, 50%, 70% { transform: translate3d(-6px, -6px, 0); }
+    40%, 60% { transform: translate3d(6px, 6px, 0); }
+}
+
+/* Impact Spark Effect */
+.spark {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: radial-gradient(circle, #fff 10%, #f1c40f 40%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 20;
+    animation: spark-pop 0.3s ease-out forwards;
+}
+
+@keyframes spark-pop {
+    0% { transform: scale(0); opacity: 1; }
+    100% { transform: scale(2); opacity: 0; }
+}
+#ko-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    font-size: 150px;
+    font-weight: 900;
+    color: #e74c3c;
+    text-shadow: 5px 5px 0 #fff, -5px -5px 0 #fff, 5px -5px 0 #fff, -5px 5px 0 #fff;
+    z-index: 50;
+    font-style: italic;
+}
+
+.ko-animation {
+    animation: ko-pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes ko-pop {
+    0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+/* Added shadows for grounding */
+.fighter::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 10px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 50%;
+    z-index: -1;
+}
